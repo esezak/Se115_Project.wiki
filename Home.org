@@ -1,0 +1,113 @@
+
+
+* Se 115 Project
+
+* Author Ege Sezak
+
+
+
+
+
+** Introduction
+
+    While designing this program, I realized that if I did not make this code compartmentalized and well-structured, this project could have been nearly impossible to finish due to its complexity. With this approach, I thought about how I should structure my code. First I came up with a simple card class that consists of the card's number, and symbol (then I added a point variable for necessity). After creating the card class, I started working on the deck class. This class has the tools to manipulate the Card array (deck). This class has debug methods like see() to see what is inside the deck. This function will not be used in the final product but it is essential to have debugging tools when working on coding projects. After implementing it, I realized I needed a way to store the player/computer score, cards, and points... With this thought, I created the Hand class. This class stores the previously mentioned values and methods to manage them. Lastly, The board class will hold the cards on the board with some additional methods to manage the board.
+
+** Functional requirements
+
+** Creating a deck of cards
+          The deck consists of an array of cards. Thus I have created a card class. Then, I created a deck class to manage the Card array. This class consists of methods To, see, shuffle, cut, and some other methods for keeping track of where we are at the deck. We learned how to construct objects one by one. But it would be a nightmare if I had to do something similar in this project. To automate this process I created a temp card object so that I can assign values and then pass them to the deck[]. The first 13 cards were fairly straightforward to create. But after that, I created else-if statements to “reset” the value and change the symbol of the cards. And with this, I have created a deck of cards that are not shuffled.
+
+
+**   Shuffling the deck of cards
+
+         Since we cannot use the JDK implementation of this method, I had to find an algorithm for shuffling the cards. After some research, I came across an algorithm called the Fisher-Yates algorithm. The algorithm optimized for computers works as follows: we need a randomly assigned variable and a variable to store where we are in the array. For every loop we generate a pseudo-random value between 0 and index-1(i), then we swap the value in a deck[random number] with deck[i] then we decrement the index and repeat this until index = 0.  After this, we get a shuffled deck. This may sound easy but while I was writing this I had problems with swapping the values. After using the debugging mode I managed to fix the issue I had.
+        
+** Cutting the deck
+
+        For cutting the deck I asked the user to enter a value between 0-52. Then starting from the input location I transferred the cards to a temporary array until I reached the end of the array. Then I transferred the remaining cards to the temporary array starting from the location where the program left off. Then I copied the contents of the temporary array to the starting array. This method was fairly simple to implement and took a lot less time than I imagined it would take.
+        
+        
+
+
+** Handling the cards
+*** Cards at deck
+
+             When a card is transferred from the deck, the topcard variable is increased indicating that, that card is used. The same card will not be moved twice. A card from the deck can be either transferred to the board or a hand.
+
+*** Cards at Hands & Hand Class
+            Hand class has 2 variables.
+                1- A Card array called "hand" that has a length of 4. This variable stores the cards in a player's hand.
+                2- An integer variable called "point" to track a player's points.
+            The cards are transferred from the deck to the board and two players (one computer). When a card is played, the card at hand is transferred to the board, and the value of the card at the selected slot is set to "00". If any take conditions are satisfied, the board is reset and the total points on the board are added to the player that took the cards.
+
+*** Cards at Board
+
+             All cards that are not "00" (empty) are visible to the player. The card that is on top is always displayed on the right side of the card list. When a card is added to the board, the topcard variable (for the board) is incremented, indicating the new top card location. The point of the new card is also added to the board's point total for easy calculations.
+
+
+
+** Calculating the score
+
+         Score calculation is done dynamically (End of every turn). When a board is taken, total points accumulated on the board are added to the player's score before the board is flushed. While I was thinking about how to calculate points, I came up with different ideas that failed. At first, I thought that counting the number of cards was enough then I realized that certain cards are worth more than 1 point (D10, C2). After unsuccessful attempts, I ultimately resorted to adding a new variable under the card class called point. After integrating this new variable into the code, I made a point system that works as intended.
+***  Additional points:
+
+              1. Player with the most amount of cards at the end of the game gets +3 points.
+              2. If both players have the same amount of cards, no bonus points will be given.
+              3. Player who takes the board when there is only one card with a matching rank gets +10 points. (Pişti)
+              4. When a player makes pişti with a jack (jack + jack) counts as double pişti. (+20 points)
+
+
+
+   
+** Hi-score list
+
+        Creating a High score list can be split into three parts:
+
+            1. Reading the file.
+            2. Ordering the names and scores.
+            3. Writing to the file.
+
+
+** Reading the file
+
+             After the game ends, the program asks the user to enter their name. After a name has been entered, the program attempts to open a file called "scores.txt" if the file does not exist, the program creates a new file. If the file exists, the program looks at each line and stores these values inside an array that has a length of 10. (10 lines will be stored)
+Ordering the names and scores
+             After each name and score has been stored, the new score entry is compared with other scores and inserted in the right place with its name. Since values are added one by one, we do not need to make a "full sort" since the values will be sorted as they enter the array. 
+
+** Writing to the file
+             After ordering the name and score, we use a formatter class to format our data and write to the "scores.txt" file using FileWriter class.
+
+** Playing for the computer
+
+        The first thing I thought before implementing this was how would a normal person play pişti. The program should:
+
+            1. program checks if we have the same rank as the card at the top. If yes, then play.
+            2. program checks if we have a jack at hand. If yes, and the board is also not empty, then play jack.
+            3. if we do not satisfy any of these conditions, then play a random card from the hand.
+            4. if the board is empty and we only have a jack at hand, then play jack.
+
+
+         After creating the algorithm, I needed to find a way to implement this and make the computer play. After some thinking, I decided to create a static function that returns the index value of the played card. With the index, I copy the integer value of the selected number to a separate variable to check if the computer takes the cards. If it does, then do the required operations.\newline 
+         This method requires the board and hand(computer) classes to operate. The function uses these classes to compare the numerical values of the cards at hand with the card on the top of the board.
+
+         
+
+
+* Some unexpected behavior and design choices
+    In this section, I will mention unexpected behaviors and design choices I made in my code.
+
+** Unexpected behavior: Jack takes the empty board
+
+        One of the first unexpected behavior I encountered was when jack was played on an empty board. After playing the card, a take condition would trigger and flush the board. However, we needed the board to play the jack and move on and not take the cards. In the end, I created an exception for the jack. If a jack is played while the board is empty, then the player who played the jack does not take the cards. (main:110)
+        
+** Unexpected behavior: AI can still play jack even though the board is empty
+
+        This is a rare phenomenon where the computer has jack(s) at hand, and the board is empty. There are safeguards in place to prevent this, but when AI code comes to last else, the random index value can cause AI to play a jack. Fixing this may cause the AI to go on an infinite loop. When there are no other cards available other than jack and the board is empty. Thus this is a design choice I made while writing the AI code.
+        
+** Design choice: residual debugging codes
+
+        When testing my program, I used a variety of different debugging tools that I wrote to verify whether my code is running as intended. After I was done with them, I did not remove them. So that when I wanted to make last-minute changes, I may test and verify the code easily.
+
+
+
+
